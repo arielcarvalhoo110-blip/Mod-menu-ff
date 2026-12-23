@@ -1,36 +1,16 @@
-name: Build libmodmenu
+cmake_minimum_required(VERSION 3.22.1)
+project(modmenu CXX C)
 
-on:
-  push:
-  workflow_dispatch:
+set(DOBBY_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(DOBBY_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(DOBBY_BUILD_ANDROID_TESTS OFF CACHE BOOL "" FORCE)
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+add_subdirectory(dobby dobby_build)
 
-      - name: Setup NDK
-        uses: nttld/setup-ndk@v1
-        with:
-          ndk-version: r26b
+add_library(modmenu SHARED main.cpp)
 
-      - name: Clone Dobby
-        run: git clone --depth 1 https://github.com/jmpews/Dobby.git dobby
+target_include_directories(modmenu PRIVATE dobby/include)
+target_compile_options(modmenu PRIVATE -O2 -std=c++17 -Wno-error)
 
-      - name: Configure CMake
-        run: |
-          cmake -B build \
-            -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake \
-            -DANDROID_ABI=arm64-v8a \
-            -DANDROID_PLATFORM=android-26
-
-      - name: Build
-        run: cmake --build build
-
-      - name: Upload .so
-        uses: actions/upload-artifact@v4
-        with:
-          name: libmodmenu
-          path: build/libmodmenu.so
+find_library(log-lib log)
+target_link_libraries(modmenu dobby ${log-lib} EGL GLESv2 android)
