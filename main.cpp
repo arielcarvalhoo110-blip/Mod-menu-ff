@@ -302,14 +302,16 @@ static void* workerThread(void*) {
     if (g_vm->AttachCurrentThread(&env, &args) != JNI_OK) return nullptr;
 
     int tries = 0;
-    while (tries < 600) {
     ALooper_prepare(0);
+    
+    while (tries < 600) {
         if (initOverlay(env)) break;
         usleep(33 * 1000);
         tries++;
     }
 
     while (true) {
+     ALooper_pollAll(0, nullptr, nullptr, nullptr);   
         drawFrame(env);
         usleep(33 * 1000);
     }
