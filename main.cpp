@@ -446,7 +446,8 @@ jint JNI_OnLoad(JavaVM* vm, void*) {
 }
 
     g_sv = env->NewGlobalRef(sv);
-    g_surface = env->NewGlobalRef(surface);
+    jobject surface = env->CallObjectMethod(holder, getSurface);
+g_surface = env->NewGlobalRef(surface);
     g_surfaceClass = (jclass)env->NewGlobalRef(env->FindClass("android/view/Surface"));
     g_canvasClass  = (jclass)env->NewGlobalRef(env->FindClass("android/graphics/Canvas"));
     g_paintClass   = (jclass)env->NewGlobalRef(env->FindClass("android/graphics/Paint"));
