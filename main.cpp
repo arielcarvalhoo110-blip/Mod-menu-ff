@@ -1,5 +1,6 @@
 #include <jni.h>
 #include <android/log.h>
+#include <android/looper.h>
 #include <dlfcn.h>
 #include <link.h>
 #include <pthread.h>
@@ -302,6 +303,7 @@ static void* workerThread(void*) {
 
     int tries = 0;
     while (tries < 600) {
+    ALooper_prepare(0);
         if (initOverlay(env)) break;
         usleep(33 * 1000);
         tries++;
