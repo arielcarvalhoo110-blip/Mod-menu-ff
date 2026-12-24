@@ -17,9 +17,11 @@ jobs:
         with:
           ndk-version: r26b
 
-      - name: Clone Dobby (versão que compila)
+      - name: Clone And64InlineHook
         run: |
-          git clone https://github.com/chiteroman/Dobby.git dobby
+          git clone https://github.com/Rprop/And64InlineHook.git a64hook
+          cp a64hook/And64InlineHook.cpp .
+          cp a64hook/And64InlineHook.hpp .
 
       - name: Configure CMake
         run: |
